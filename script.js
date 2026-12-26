@@ -537,45 +537,45 @@ window.addEventListener('pointermove', (event) => {
   });
 })();
 
-// Заявка «подать трек боту»: собираем текст, копируем в буфер — его отправляют боту в Discord.
+// «Подать трек»: сразу добавляет трек по https-ссылке в каталог и плейлист игрока (API кабинета).
 (() => {
   const box = document.getElementById('musicRequest');
   if (!box) return;
+  const API_URL = 'http://127.0.0.1:8099/api.php';
   const title = document.getElementById('reqTitle');
   const nick = document.getElementById('reqNick');
   const link = document.getElementById('reqLink');
   const btn = document.getElementById('reqBtn');
-  const result = document.getElementById('reqResult');
-  const text = document.getElementById('reqText');
-  const copy = document.getElementById('reqCopy');
   const status = document.getElementById('reqStatus');
   function say(msg, kind) {
     status.textContent = msg || '';
     status.className = 'music-status' + (kind ? ' ' + kind : '');
   }
-  function copyToClipboard(value) {
-    try { navigator.clipboard.writeText(value); } catch (e) { /* ниже ручное копирование */ }
-    if (value) {
-      try { text.select(); document.execCommand('copy'); } catch (e) {}
-    }
-  }
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     const t = title.value.trim();
     const u = link.value.trim();
     const n = nick.value.trim();
     if (!t) { say('Напиши название трека.', 'error'); title.focus(); return; }
     if (!/^https:\/\/\S+$/i.test(u)) { say('Нужна https-ссылка на mp3 (начинается с https://).', 'error'); link.focus(); return; }
     if (!n || /\s/.test(n)) { say('Напиши свой игровой ник одним словом (как в игре).', 'error'); nick.focus(); return; }
-    const req = 'ЗАЯВКА: ' + t + ' | ' + u + ' | ' + n;
-    text.value = req;
-    result.hidden = false;
-    say('Заявка готова — скопируй её и отправь в канал #песни-загружать.', 'ok');
-    copyToClipboard(req);
-  });
-  copy.addEventListener('click', () => {
-    try { navigator.clipboard.writeText(text.value); } catch (e) {}
-    try { text.select(); document.execCommand('copy'); } catch (e) {}
-    copy.textContent = 'Скопировано ✓';
-    setTimeout(() => { copy.textContent = 'Скопировать'; }, 2000);
+    btn.disabled = true;
+    say('Добавляю трек в игру…');
+    try {
+      const fd = new FormData();
+      fd.append('nickname', n);
+      fd.append('title', t);
+      fd.append('url', u);
+      const r = await fetch(API_URL + '?action=add_link', { method: 'POST', body: fd });
+      let data = null;
+      try { data = await r.json(); } catch (e) { data = null; }
+      if (!data || typeof data !== 'object') throw new Error('Некорректный ответ сервера (код ' + r.status + ').');
+      if (!r.ok || !data.ok) throw new Error(data.message || ('Ошибка ' + r.status));
+      say(data.message || 'Трек добавлен в игру.', 'ok');
+    } catch (e) {
+      if (e instanceof TypeError) say('Сервер кабинета недоступен — попробуй позже.', 'error');
+      else say((e && e.message) || 'Не получилось добавить трек.', 'error');
+    } finally {
+      btn.disabled = false;
+    }
   });
 })();
