@@ -71,36 +71,44 @@
       <div class="section-kicker reveal">03 — МУЗЫКА В ИГРЕ</div>
       <div class="section-heading reveal"><h2>СВОЙ ПЛЕЙЛИСТ<br><span>ПРЯМО В ИГРЕ</span></h2><p>Загружай любимые песни и слушай их в машине<br>или на бумбоксе — прямо на сервере.</p></div>
       <div class="feature-grid">
-        <article class="feature-card reveal"><div class="feature-icon">♪</div><span class="card-number">01</span><h3>ЗАГРУЗИ ТРЕК</h3><p>Выбери MP3-файл в форме ниже — трек загрузится, а готовая ссылка появится на экране.</p></article>
-        <article class="feature-card reveal"><div class="feature-icon">♫</div><span class="card-number">02</span><h3>ЛИЧНЫЙ ПЛЕЙЛИСТ</h3><p>Отправь ссылку администрации вместе с игровым ником — трек добавят в твой плейлист.</p></article>
+        <article class="feature-card reveal"><div class="feature-icon">♪</div><span class="card-number">01</span><h3>ЗАГРУЗИ ТРЕК</h3><p>Войди в личный кабинет игровым ником и паролем и выбери MP3 — трек сразу попадёт в каталог.</p></article>
+        <article class="feature-card reveal"><div class="feature-icon">♫</div><span class="card-number">02</span><h3>ЛИЧНЫЙ ПЛЕЙЛИСТ</h3><p>Трек автоматически добавится в твой личный плейлист и появится в игре — виден только твоему аккаунту.</p></article>
         <article class="feature-card reveal"><div class="feature-icon">▶</div><span class="card-number">03</span><h3>СЛУШАЙ В ИГРЕ</h3><p>Садись в машину и вводи <b>/audio</b> — выбирай песню из списка. Или включи бумбокс: <b>/boombox</b>.</p></article>
       </div>
       <div class="music-upload reveal" id="music-upload">
         <div class="music-upload-copy">
-          <div class="section-kicker">ЗАГРУЗКА МУЗЫКИ</div>
+          <div class="section-kicker">ЛИЧНЫЙ КАБИНЕТ</div>
           <h3>ЗАГРУЗИ<br><span>СВОЙ ТРЕК</span></h3>
-          <p>Выбери MP3-файл, дождись ссылки и отправь её администрации проекта вместе со своим игровым ником — трек добавят в игру, и его можно будет слушать в машине или на бумбоксе.</p>
+          <p>Войди игровым ником и паролем — загруженный MP3 сразу попадёт в каталог и в твой личный плейлист. В игре останется открыть плеер: <b>/audio</b> или <b>/boombox</b>.</p>
         </div>
-        <form class="music-form" id="musicForm" novalidate>
-          <label class="music-drop" id="musicDrop" for="musicFile">
-            <input id="musicFile" type="file" accept=".mp3,audio/mpeg,audio/mp3">
-            <span class="music-drop-icon">♪</span>
-            <span class="music-drop-text"><b id="musicFileName">Выбрать MP3-файл</b><small>или перетащи файл сюда · до 100 МБ</small></span>
-          </label>
-          <div class="music-row">
-            <input class="music-nick" id="musicNick" type="text" maxlength="40" placeholder="Твой игровой ник (необязательно)" autocomplete="off">
-            <button class="button button-primary music-submit" id="musicSubmit" type="submit">Загрузить трек <span>↑</span></button>
+        <div class="music-cabinet" id="musicCabinet">
+          <form class="music-login" id="musicLoginForm" novalidate>
+            <div class="music-row">
+              <input class="music-nick" id="musicNick" type="text" name="nickname" maxlength="24" placeholder="Игровой ник" autocomplete="username">
+              <input class="music-nick" id="musicPass" type="password" name="password" maxlength="64" placeholder="Пароль от аккаунта" autocomplete="current-password">
+            </div>
+            <button class="button button-primary music-submit" id="musicLoginBtn" type="submit">Войти в кабинет <span>→</span></button>
+          </form>
+          <div class="music-account" id="musicAccount" hidden>
+            <div class="music-who">Личный кабинет · <b id="musicWho">—</b><button class="music-logout" id="musicLogout" type="button">Выйти</button></div>
+            <label class="music-drop" id="musicDrop" for="musicFile">
+              <input id="musicFile" type="file" accept=".mp3,audio/mpeg,audio/mp3">
+              <span class="music-drop-icon">♪</span>
+              <span class="music-drop-text"><b id="musicFileName">Выбрать MP3-файл</b><small>или перетащи файл сюда · до 25 МБ</small></span>
+            </label>
+            <div class="music-row">
+              <input class="music-nick" id="musicTitle" type="text" maxlength="96" placeholder="Название (необязательно)" autocomplete="off">
+              <input class="music-nick" id="musicArtist" type="text" maxlength="96" placeholder="Исполнитель (необязательно)" autocomplete="off">
+            </div>
+            <button class="button button-primary music-submit" id="musicUploadBtn" type="button">Загрузить трек <span>↑</span></button>
+            <div class="music-progress" id="musicProgress"><div class="music-progress-bar" id="musicProgressBar"></div></div>
+            <div class="music-tracks" id="musicTracksBox" hidden>
+              <div class="music-tracks-title">МОИ ТРЕКИ <span id="musicTracksCount"></span></div>
+              <ul class="music-tracks-list" id="musicTracksList"></ul>
+            </div>
           </div>
           <div class="music-status" id="musicStatus" role="status" aria-live="polite"></div>
-          <div class="music-result" id="musicResult" hidden>
-            <div class="music-result-title">Ссылка на трек готова</div>
-            <div class="music-result-row">
-              <input class="music-link" id="musicLink" type="text" readonly aria-label="Ссылка на трек">
-              <button class="button button-ghost music-copy" id="musicCopy" type="button">Скопировать</button>
-            </div>
-            <p class="music-result-note" id="musicResultNote"></p>
-          </div>
-        </form>
+        </div>
       </div>
     </section>
 
