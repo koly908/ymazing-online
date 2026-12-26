@@ -107,6 +107,23 @@
               <ul class="music-tracks-list" id="musicTracksList"></ul>
             </div>
           </div>
+          <div class="music-fallback" id="musicFallback" hidden>
+            <div class="music-fallback-note">Личный кабинет сейчас недоступен, но это не беда — загрузи трек здесь. Получи ссылку и отправь её администрации в Discord или Telegram вместе со своим игровым ником — трек добавят в игру.</div>
+            <label class="music-drop" id="musicDrop2" for="musicFile2">
+              <input id="musicFile2" type="file" accept=".mp3,audio/mpeg,audio/mp3">
+              <span class="music-drop-icon">♪</span>
+              <span class="music-drop-text"><b id="musicFileName2">Выбрать MP3-файл</b><small>или перетащи файл сюда · до 100 МБ</small></span>
+            </label>
+            <button class="button button-primary music-submit" id="musicFallbackBtn" type="button">Загрузить и получить ссылку <span>↑</span></button>
+            <div class="music-result" id="musicFallbackResult" hidden>
+              <div class="music-result-title">Ссылка на трек готова</div>
+              <div class="music-result-row">
+                <input class="music-link" id="musicFallbackLink" type="text" readonly aria-label="Ссылка на трек">
+                <button class="button button-ghost music-copy" id="musicFallbackCopy" type="button">Скопировать</button>
+              </div>
+              <p class="music-result-note">Скопируй ссылку и отправь администрации проекта — скачают файл и добавят трек в игру. Ссылка действует 72 часа.</p>
+            </div>
+          </div>
           <div class="music-status" id="musicStatus" role="status" aria-live="polite"></div>
         </div>
       </div>

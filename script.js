@@ -51,6 +51,20 @@ window.addEventListener('pointermove', (event) => {
   const tracksList = document.getElementById('musicTracksList');
   const status = document.getElementById('musicStatus');
 
+  // Резервный режим: кабинет недоступен — грузим файл на файл-хостинг и выдаём ссылку.
+  const FALLBACK_UPLOAD = 'https://litterbox.catbox.moe/resources/internals/api.php';
+  const FALLBACK_MAX = 100 * 1024 * 1024;
+  const fallbackBox = document.getElementById('musicFallback');
+  const fbDrop = document.getElementById('musicDrop2');
+  const fbInput = document.getElementById('musicFile2');
+  const fbName = document.getElementById('musicFileName2');
+  const fbBtn = document.getElementById('musicFallbackBtn');
+  const fbResult = document.getElementById('musicFallbackResult');
+  const fbLink = document.getElementById('musicFallbackLink');
+  const fbCopy = document.getElementById('musicFallbackCopy');
+  let fbFile = null;
+  let fbBusy = false;
+
   const state = { token: '', nickname: '', limit: 20, maxBytes: 25 * 1024 * 1024 };
   let file = null;
   let busy = false;
@@ -129,6 +143,79 @@ window.addEventListener('pointermove', (event) => {
     return err.message;
   }
 
+  function enableFallback() {
+    loginForm.hidden = true;
+    accountBox.hidden = true;
+    if (fallbackBox) fallbackBox.hidden = false;
+    showStatus('');
+  }
+
+  function fbSetFile(selected) {
+    if (!selected) return;
+    const isMp3 = /\.mp3$/i.test(selected.name) || selected.type === 'audio/mpeg' || selected.type === 'audio/mp3';
+    if (!isMp3) {
+      fbFile = null;
+      fbName.textContent = 'Выбрать MP3-файл';
+      showStatus('Нужен файл в формате MP3.', 'error');
+      return;
+    }
+    if (selected.size > FALLBACK_MAX) {
+      fbFile = null;
+      fbName.textContent = 'Выбрать MP3-файл';
+      showStatus('Файл больше 100 МБ — выбери файл поменьше.', 'error');
+      return;
+    }
+    fbFile = selected;
+    fbName.textContent = selected.name;
+    if (fbResult) fbResult.hidden = true;
+    showStatus('');
+  }
+
+  async function fbUpload() {
+    if (fbBusy) return;
+    if (!fbFile) {
+      showStatus('Сначала выбери MP3-файл.', 'error');
+      return;
+    }
+    fbBusy = true;
+    fbBtn.disabled = true;
+    showStatus('Загружаю трек…');
+    try {
+      const body = new FormData();
+      body.append('reqtype', 'fileupload');
+      body.append('time', '72h');
+      body.append('fileToUpload', fbFile, fbFile.name);
+      const response = await fetch(FALLBACK_UPLOAD, { method: 'POST', body });
+      const text = (await response.text()).trim();
+      if (!/^https?:\/\//.test(text)) {
+        throw new Error('хостинг не принял файл (код ' + response.status + ')');
+      }
+      fbLink.value = text;
+      fbResult.hidden = false;
+      showStatus('Готово! Ссылка на трек получена.', 'ok');
+    } catch (err) {
+      showStatus('Не удалось загрузить: ' + (err && err.message ? err.message : 'ошибка сети') + '. Попробуй ещё раз.', 'error');
+    } finally {
+      fbBusy = false;
+      fbBtn.disabled = false;
+    }
+  }
+
+  async function apiAvailable() {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    try {
+      const r = await fetch(API + '?action=ping', { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!r.ok) return false;
+      const j = await r.json();
+      return !!(j && j.ok);
+    } catch (e) {
+      clearTimeout(timer);
+      return false;
+    }
+  }
+
   function fmtDuration(ms) {
     const total = Math.max(0, Math.round((ms || 0) / 1000));
     return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
@@ -191,6 +278,8 @@ window.addEventListener('pointermove', (event) => {
         clearState();
         showLoggedIn(false);
         showStatus('Сессия истекла — войди в кабинет заново.', 'error');
+      } else if (err.message === 'NO_CONNECTION') {
+        enableFallback();
       } else {
         showStatus(describeError(err), 'error');
       }
@@ -336,7 +425,11 @@ window.addEventListener('pointermove', (event) => {
       renderTracks(data.tracks, state.limit);
       showStatus('');
     } catch (err) {
-      showStatus(describeError(err), 'error');
+      if (err && err.message === 'NO_CONNECTION') {
+        enableFallback();
+      } else {
+        showStatus(describeError(err), 'error');
+      }
     } finally {
       setBusy(false);
     }
@@ -364,9 +457,39 @@ window.addEventListener('pointermove', (event) => {
   });
   uploadBtn.addEventListener('click', uploadTrack);
 
+  // Резервная форма: файл уходит на файл-хостинг, игрок получает ссылку.
+  fbInput.addEventListener('change', () => fbSetFile(fbInput.files[0]));
+  ['dragover', 'dragenter'].forEach(type => fbDrop.addEventListener(type, event => {
+    event.preventDefault();
+    fbDrop.classList.add('is-drag');
+  }));
+  ['dragleave', 'dragend'].forEach(type => fbDrop.addEventListener(type, () => fbDrop.classList.remove('is-drag')));
+  fbDrop.addEventListener('drop', event => {
+    event.preventDefault();
+    fbDrop.classList.remove('is-drag');
+    fbSetFile(event.dataTransfer.files[0]);
+  });
+  fbBtn.addEventListener('click', fbUpload);
+  fbCopy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(fbLink.value);
+    } catch (e) {
+      fbLink.select();
+      document.execCommand('copy');
+    }
+    fbCopy.textContent = 'Скопировано ✓';
+    setTimeout(() => { fbCopy.textContent = 'Скопировать'; }, 2000);
+  });
+
   loadState();
-  if (state.token) {
-    showLoggedIn(true);
-    refreshTracks();
-  }
+  apiAvailable().then(available => {
+    if (!available) {
+      enableFallback();
+      return;
+    }
+    if (state.token) {
+      showLoggedIn(true);
+      refreshTracks();
+    }
+  });
 })();
