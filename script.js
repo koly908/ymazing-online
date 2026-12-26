@@ -171,6 +171,44 @@ window.addEventListener('pointermove', (event) => {
     showStatus('');
   }
 
+  async function fbUploadGoFile(file) {
+    const sres = await fetch('https://api.gofile.io/servers');
+    const sj = await sres.json();
+    const servers = sj && sj.data && sj.data.servers;
+    const server = servers && servers[0] && servers[0].name;
+    if (!server) throw new Error('gofile: нет сервера');
+    const body = new FormData();
+    body.append('file', file, file.name);
+    const r = await fetch('https://' + server + '.gofile.io/uploadFile', { method: 'POST', body });
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    const link = j && j.data && j.data.downloadPage;
+    if (!link) throw new Error('gofile: код ' + r.status);
+    return link;
+  }
+
+  async function fbUploadTmpfiles(file) {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    const r = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body });
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    const link = j && j.data && j.data.url;
+    if (!link) throw new Error('tmpfiles: код ' + r.status);
+    return link;
+  }
+
+  async function fbUploadLitterbox(file) {
+    const body = new FormData();
+    body.append('reqtype', 'fileupload');
+    body.append('time', '72h');
+    body.append('fileToUpload', file, file.name);
+    const r = await fetch(FALLBACK_UPLOAD, { method: 'POST', body });
+    const text = (await r.text()).trim();
+    if (!/^https?:\/\//.test(text)) throw new Error('litterbox: код ' + r.status);
+    return text;
+  }
+
   async function fbUpload() {
     if (fbBusy) return;
     if (!fbFile) {
@@ -180,17 +218,22 @@ window.addEventListener('pointermove', (event) => {
     fbBusy = true;
     fbBtn.disabled = true;
     showStatus('Загружаю трек…');
+    const hosts = [fbUploadGoFile, fbUploadTmpfiles, fbUploadLitterbox];
+    const errors = [];
     try {
-      const body = new FormData();
-      body.append('reqtype', 'fileupload');
-      body.append('time', '72h');
-      body.append('fileToUpload', fbFile, fbFile.name);
-      const response = await fetch(FALLBACK_UPLOAD, { method: 'POST', body });
-      const text = (await response.text()).trim();
-      if (!/^https?:\/\//.test(text)) {
-        throw new Error('хостинг не принял файл (код ' + response.status + ')');
+      let link = '';
+      for (const host of hosts) {
+        try {
+          link = await host(fbFile);
+          if (link) break;
+        } catch (e) {
+          errors.push(e && e.message ? e.message : 'ошибка');
+        }
       }
-      fbLink.value = text;
+      if (!link) {
+        throw new Error('хостинги не приняли файл (' + errors.join('; ') + ')');
+      }
+      fbLink.value = link;
       fbResult.hidden = false;
       showStatus('Готово! Ссылка на трек получена.', 'ok');
     } catch (err) {
