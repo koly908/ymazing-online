@@ -130,7 +130,7 @@
 
       <div class="music-request reveal" id="musicRequest">
         <div class="music-tracks-title">ЗАГРУЗИТЬ ТРЕК В ИГРУ</div>
-        <p class="music-request-note">Вставь ссылку на MP3, укажи название и свой игровой ник — нажми «Подать». Трек сразу добавится в каталог и в твой плейлист: в игре открой <b>/music</b> → выбери трек → <b>/audio</b>.</p>
+        <p class="music-request-note">Вставь ссылку на MP3, укажи название и свой игровой ник. Затем выбери способ: <b>«Подать»</b> — трек сразу добавится в каталог и твой плейлист; <b>«Скопировать для Discord-бота»</b> — скопирует готовую заявку, вставь её в канал бота, и он добавит трек. В игре: <b>/music</b> → выбери трек → <b>/audio</b>.</p>
         <div class="music-row">
           <input class="music-nick" id="reqTitle" type="text" maxlength="96" placeholder="Название трека" autocomplete="off">
           <input class="music-nick" id="reqNick" type="text" maxlength="24" placeholder="Игровой ник" autocomplete="off">
@@ -138,6 +138,7 @@
         <div class="music-row">
           <input class="music-link" id="reqLink" type="text" maxlength="384" placeholder="Ссылка на MP3 (https://…)" autocomplete="off">
           <button class="button button-primary music-submit" id="reqBtn" type="button">Подать <span>→</span></button>
+          <button class="button button-ghost music-submit" id="reqBotBtn" type="button">Скопировать для Discord-бота</button>
         </div>
         <div class="music-status" id="reqStatus" role="status" aria-live="polite"></div>
       </div>

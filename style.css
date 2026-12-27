@@ -62,3 +62,7 @@
 .music-request{margin-top:22px;display:flex;flex-direction:column;gap:12px;padding:24px 26px;border:1px solid #9bcfff26;border-radius:10px;background:#0a1c31aa}
 .music-request-note{margin:0;font-size:12px;line-height:1.7;color:#8ea5bb}
 .music-request-note b{color:#d5e9ff}
+.music-request .music-row{flex-wrap:wrap}
+#reqBotBtn{border:1px solid #ffffff30;background:none;color:#d5e5f4;font:800 12px Manrope,Arial,sans-serif;padding:0 18px}
+#reqBotBtn:hover{transform:translateY(-4px);box-shadow:0 12px 38px #4ba9ff22}
+@media(max-width:800px){#reqBotBtn{width:100%}}
